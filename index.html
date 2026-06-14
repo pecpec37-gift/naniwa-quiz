@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>なにわクイズ道場 ｜ 大阪旅行クイズ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Yusei+Magic&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#0c0a16;
+    --night2:#15111f;
+    --night3:#1e1733;
+    --neon-red:#ff2e55;
+    --neon-red-soft:#ff6b86;
+    --gold:#ffce3a;
+    --gold-soft:#ffe08a;
+    --cyan:#22e0d0;
+    --cyan-soft:#8ff3ea;
+    --paper:#f6efe2;
+    --paper-dim:#b3aac6;
+    --green:#3fcf86;
+    --shadow:rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:'Noto Sans JP',sans-serif;
+    background:radial-gradient(120% 80% at 50% -10%,#1a1430 0%,var(--night) 60%);
+    color:var(--paper);
+    min-height:100dvh;
+    overflow-x:hidden;
+    position:relative;
+  }
+  #bgCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;opacity:.85;pointer-events:none;}
+  .wrap{
+    position:relative;z-index:1;
+    max-width:680px;margin:0 auto;
+    padding:clamp(12px,3.5vw,28px) clamp(12px,4vw,24px) 48px;
+    min-height:100dvh;
+  }
+  .screen{display:none;animation:fade .35s ease;}
+  .screen.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+  /* ===== Header / Title ===== */
+  .crest{text-align:center;margin-bottom:clamp(14px,3vw,22px);}
+  .crest .seal{
+    display:inline-block;font-size:clamp(11px,2.8vw,13px);letter-spacing:.28em;
+    color:var(--cyan);border:1px solid var(--cyan);border-radius:30px;
+    padding:5px 16px;margin-bottom:16px;background:rgba(34,224,208,.06);
+    box-shadow:0 0 14px rgba(34,224,208,.25);font-weight:700;
+  }
+  h1{
+    font-family:'Dela Gothic One',sans-serif;
+    font-size:clamp(34px,11vw,60px);font-weight:400;margin:0;line-height:1.08;letter-spacing:.01em;
+    color:var(--paper);
+    text-shadow:0 0 22px rgba(255,46,85,.45),0 0 40px rgba(34,224,208,.2);
+  }
+  h1 .nani{color:var(--neon-red);text-shadow:0 0 18px rgba(255,46,85,.7);}
+  h1 .dojo{color:var(--gold);text-shadow:0 0 18px rgba(255,206,58,.6);}
+  .subtitle{margin-top:14px;color:var(--paper-dim);font-size:clamp(13px,3.4vw,16px);letter-spacing:.04em;line-height:1.6;}
+
+  .howto{
+    background:linear-gradient(160deg,var(--night2),var(--night3));
+    border:1px solid rgba(255,206,58,.25);border-radius:16px;
+    padding:clamp(14px,3.5vw,20px);margin:clamp(16px,4vw,26px) 0;
+    box-shadow:0 6px 22px var(--shadow);
+  }
+  .howto h3{margin:0 0 10px;color:var(--gold);font-size:clamp(15px,3.8vw,17px);font-weight:900;letter-spacing:.04em;}
+  .howto ul{margin:0;padding-left:1.2em;line-height:1.9;font-size:clamp(13px,3.4vw,15px);color:#e9e2d3;}
+  .howto ul b{color:var(--gold-soft);}
+  .howto .tap-hint{
+    margin-top:14px;text-align:center;font-weight:700;color:var(--neon-red-soft);
+    font-size:clamp(15px,4vw,18px);letter-spacing:.03em;font-family:'Yusei Magic',sans-serif;
+  }
+  .howto .tap-hint span{display:inline-block;animation:pulse 1.5s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{transform:scale(1);opacity:.9;}50%{transform:scale(1.07);opacity:1;}}
+
+  .section-label{
+    text-align:center;color:var(--cyan);font-size:clamp(13px,3.4vw,15px);
+    letter-spacing:.22em;margin:6px 0 14px;font-weight:700;
+  }
+  .section-label::before,.section-label::after{content:"—　";color:rgba(34,224,208,.5);}
+  .section-label::after{content:"　—";}
+
+  /* ===== Genre cards ===== */
+  .genres{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(10px,2.6vw,14px);}
+  .gcard{
+    background:linear-gradient(155deg,#221a36,#171125);
+    border:1px solid rgba(255,206,58,.26);border-radius:16px;
+    padding:clamp(16px,4vw,22px) clamp(10px,3vw,16px) clamp(22px,4.6vw,26px);
+    cursor:pointer;text-align:center;position:relative;overflow:hidden;
+    transition:transform .15s ease,border-color .2s ease,box-shadow .2s ease;
+  }
+  .gcard:active{transform:scale(.97);}
+  .gcard:hover{border-color:var(--gold);box-shadow:0 8px 24px var(--shadow),0 0 0 1px rgba(255,206,58,.25) inset;}
+  .gcard .ji{font-size:clamp(32px,9.5vw,46px);line-height:1;filter:drop-shadow(0 2px 10px rgba(255,206,58,.35));}
+  .gcard .nm{margin-top:8px;font-weight:900;font-size:clamp(14px,3.9vw,17px);color:var(--paper);}
+  .gcard .ct{margin-top:4px;font-size:11px;color:var(--paper-dim);}
+  .gcard::after{content:"タップで挑戦";position:absolute;left:0;right:0;bottom:7px;font-size:10px;color:var(--neon-red-soft);opacity:.9;letter-spacing:.08em;}
+
+  .footer-row{display:flex;justify-content:center;margin-top:26px;}
+  .btn{
+    font-family:'Noto Sans JP',sans-serif;font-weight:700;cursor:pointer;border:none;
+    border-radius:11px;padding:13px 22px;font-size:15px;transition:transform .12s ease,filter .2s ease;
+  }
+  .btn:active{transform:scale(.96);}
+  .btn-ghost{background:transparent;border:1px solid var(--paper-dim);color:var(--paper-dim);}
+  .btn-ghost:hover{border-color:var(--cyan);color:var(--cyan);}
+  .btn-gold{background:linear-gradient(135deg,var(--gold),#e0a91f);color:#2a1f04;box-shadow:0 5px 18px rgba(255,206,58,.32);}
+  .btn-crimson{background:linear-gradient(135deg,var(--neon-red),#c01438);color:#fff;box-shadow:0 5px 18px rgba(255,46,85,.38);}
+  .btn-block{width:100%;}
+
+  /* ===== Modal ===== */
+  .modal-bg{
+    position:fixed;inset:0;z-index:50;background:rgba(6,4,12,.8);
+    display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px);
+  }
+  .modal-bg.show{display:flex;animation:fade .25s ease;}
+  .modal{
+    background:linear-gradient(160deg,var(--night2),var(--night3));
+    border:1px solid var(--gold);border-radius:20px;max-width:380px;width:100%;
+    padding:26px 22px;text-align:center;box-shadow:0 18px 54px rgba(0,0,0,.65);
+  }
+  .modal .ji{font-size:56px;line-height:1;}
+  .modal h2{margin:10px 0 4px;font-size:22px;font-weight:900;}
+  .modal p{margin:6px 0 0;color:var(--paper-dim);font-size:14px;line-height:1.7;}
+  .modal .rules{margin:16px 0 20px;font-size:13px;color:#e9e2d3;line-height:1.85;background:rgba(0,0,0,.22);border-radius:10px;padding:12px;}
+  .modal-btns{display:flex;gap:10px;}
+  .modal-btns .btn{flex:1;}
+
+  /* ===== Quiz ===== */
+  .hud{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;}
+  .hud .pill{
+    background:rgba(0,0,0,.32);border:1px solid rgba(255,206,58,.3);border-radius:30px;
+    padding:8px 16px;font-weight:700;font-size:clamp(13px,3.6vw,15px);
+  }
+  .hud .pill .lab{color:var(--paper-dim);font-size:11px;margin-right:6px;font-weight:500;}
+  .hud .score-pill{color:var(--gold);}
+  .hud .time-pill{color:var(--paper);}
+  .hud .time-pill.warn{color:var(--neon-red-soft);animation:blink .8s steps(2,end) infinite;}
+  @keyframes blink{50%{opacity:.4;}}
+  .timebar{height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:6px;}
+  .timebar .fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--gold),var(--neon-red));width:100%;transition:width 1s linear;}
+  .progress{text-align:center;font-size:12px;color:var(--paper-dim);margin-bottom:14px;letter-spacing:.1em;}
+
+  .qcard{
+    background:linear-gradient(160deg,var(--night2),var(--night3));
+    border:1px solid rgba(255,206,58,.25);border-radius:18px;
+    padding:clamp(18px,5vw,30px) clamp(16px,4.5vw,26px);box-shadow:0 8px 28px var(--shadow);
+  }
+  .qtag{
+    display:inline-block;font-size:11px;letter-spacing:.16em;color:var(--gold);
+    border:1px solid rgba(255,206,58,.4);border-radius:30px;padding:3px 12px;margin-bottom:14px;font-weight:700;
+  }
+  .qtype{float:right;font-size:11px;color:var(--paper-dim);margin-top:4px;}
+  .qtext{font-size:clamp(17px,4.8vw,22px);font-weight:700;line-height:1.65;margin-bottom:4px;}
+  .qtext .target{color:var(--cyan-soft);font-size:1.18em;letter-spacing:.04em;}
+  .qsub{font-size:13px;color:var(--paper-dim);margin-top:8px;}
+
+  .choices{display:grid;gap:10px;margin-top:20px;}
+  .choices.ox{grid-template-columns:1fr 1fr;}
+  .choice{
+    font-family:'Noto Sans JP',sans-serif;font-size:clamp(15px,4.2vw,18px);font-weight:600;
+    background:#1b1530;border:1.5px solid rgba(255,206,58,.26);color:var(--paper);
+    border-radius:13px;padding:15px 16px;cursor:pointer;text-align:center;
+    transition:transform .12s ease,background .2s ease,border-color .2s ease;min-height:54px;
+    display:flex;align-items:center;justify-content:center;line-height:1.4;
+  }
+  .choice:active{transform:scale(.97);}
+  .choice:hover{border-color:var(--gold);}
+  .choice.ox-mark{font-size:clamp(28px,9vw,38px);font-weight:800;}
+  .choice.correct{background:linear-gradient(135deg,#2f9a64,#23744c);border-color:var(--green);color:#fff;}
+  .choice.wrong{background:linear-gradient(135deg,#c01438,#8e0f2a);border-color:var(--neon-red);color:#fff;}
+  .choice.dim{opacity:.4;}
+  .choice[disabled]{cursor:default;}
+
+  /* feedback toast */
+  .toast{
+    position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(20px);
+    z-index:60;background:rgba(14,10,24,.96);border:1px solid var(--gold);
+    border-radius:14px;padding:14px 22px;max-width:90%;text-align:center;
+    box-shadow:0 10px 32px rgba(0,0,0,.55);
+    opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .toast .big{font-size:18px;font-weight:900;}
+  .toast.ok .big{color:var(--green);}
+  .toast.ng .big{color:var(--neon-red-soft);}
+  .toast .small{font-size:13px;color:#e9e2d3;margin-top:4px;line-height:1.5;}
+
+  /* ===== Result ===== */
+  .result-card{
+    background:linear-gradient(160deg,var(--night2),var(--night3));
+    border:1px solid var(--gold);border-radius:20px;padding:28px 22px;text-align:center;
+    box-shadow:0 10px 34px var(--shadow);
+  }
+  .result-card .trophy{font-size:48px;}
+  .result-card h2{margin:8px 0 2px;font-size:24px;font-weight:900;}
+  .result-card .genre-name{color:var(--gold);font-size:15px;}
+  .score-break{margin:20px 0;display:grid;gap:8px;font-size:14px;}
+  .score-break .row{display:flex;justify-content:space-between;padding:9px 14px;background:rgba(0,0,0,.26);border-radius:9px;}
+  .score-break .row .v{font-weight:700;color:var(--gold);}
+  .total-score{font-size:46px;font-weight:900;color:var(--gold);margin:6px 0;text-shadow:0 0 18px rgba(255,206,58,.4);}
+  .total-score small{font-size:18px;color:var(--paper-dim);}
+  .rank-badge{display:inline-block;padding:7px 20px;border-radius:30px;font-weight:900;margin-top:6px;font-size:15px;}
+
+  .name-entry{margin:18px 0;}
+  .name-entry input{
+    font-family:'Noto Sans JP',sans-serif;font-size:16px;padding:11px 14px;border-radius:11px;
+    border:1.5px solid rgba(255,206,58,.4);background:#1b1530;color:var(--paper);width:100%;text-align:center;
+  }
+  .name-entry input:focus{outline:none;border-color:var(--gold);}
+  .result-actions{display:grid;gap:10px;margin-top:18px;}
+
+  /* ===== Review ===== */
+  .review-card{
+    background:linear-gradient(160deg,var(--night2),var(--night3));
+    border:1px solid rgba(255,46,85,.42);border-radius:18px;padding:22px 20px;box-shadow:0 8px 28px var(--shadow);
+  }
+  .review-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+  .review-head .ttl{color:var(--neon-red-soft);font-weight:900;font-size:16px;}
+  .review-head .count{font-size:13px;color:var(--paper-dim);}
+  .review-q{font-size:clamp(16px,4.4vw,20px);font-weight:700;line-height:1.6;margin-bottom:14px;}
+  .review-q .target{color:var(--cyan-soft);font-size:1.16em;}
+  .ans-line{padding:11px 14px;border-radius:11px;margin-bottom:8px;font-size:14px;line-height:1.6;}
+  .ans-line.yours{background:rgba(255,46,85,.15);border:1px solid rgba(255,46,85,.4);}
+  .ans-line.right{background:rgba(63,207,134,.13);border:1px solid rgba(63,207,134,.45);}
+  .ans-line .lab{font-size:11px;color:var(--paper-dim);display:block;margin-bottom:2px;}
+  .ans-line.yours .val{color:var(--neon-red-soft);font-weight:700;}
+  .ans-line.right .val{color:#7fe6ad;font-weight:700;}
+  .explain{margin-top:12px;padding:13px 15px;background:rgba(255,206,58,.08);border-left:3px solid var(--gold);border-radius:9px;font-size:13px;line-height:1.8;color:#efe6d3;}
+  .review-nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px;}
+  .review-nav .btn{flex:1;}
+  .perfect-msg{text-align:center;padding:30px 10px;color:var(--gold);font-size:18px;line-height:1.7;font-weight:700;}
+
+  /* ===== Ranking ===== */
+  .rank-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;}
+  .rank-tabs .tab{
+    flex:1;min-width:84px;font-size:12px;font-weight:700;
+    padding:8px 6px;border-radius:9px;border:1px solid rgba(255,206,58,.3);background:#1b1530;
+    color:var(--paper-dim);cursor:pointer;text-align:center;transition:all .2s ease;
+  }
+  .rank-tabs .tab.active{background:linear-gradient(135deg,var(--gold),#e0a91f);color:#2a1f04;border-color:var(--gold);}
+  .rank-list{list-style:none;margin:0;padding:0;}
+  .rank-list li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:11px;background:rgba(0,0,0,.24);margin-bottom:7px;}
+  .rank-list li .pos{font-weight:900;width:28px;text-align:center;color:var(--paper-dim);font-size:15px;}
+  .rank-list li.top1 .pos{color:#ffd24a;}.rank-list li.top2 .pos{color:#d8d8d8;}.rank-list li.top3 .pos{color:#e08a4f;}
+  .rank-list li .nm{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .rank-list li .dt{font-size:11px;color:var(--paper-dim);}
+  .rank-list li .sc{font-weight:900;color:var(--gold);}
+  .rank-empty{text-align:center;color:var(--paper-dim);padding:34px 10px;font-size:14px;line-height:1.7;}
+
+  .back-portal{position:fixed;top:12px;left:12px;z-index:40;}
+  .back-portal a{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:12px;font-weight:700;text-decoration:none;color:var(--paper-dim);
+    background:rgba(12,10,22,.85);border:1px solid rgba(34,224,208,.35);border-radius:30px;padding:7px 14px;
+    transition:all .2s ease;backdrop-filter:blur(4px);
+  }
+  .back-portal a:hover{color:var(--cyan);border-color:var(--cyan);}
+
+  .top-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;}
+
+  @media(max-width:360px){
+    .hud .pill{padding:7px 11px;}
+  }
+</style>
+</head>
+<body>
+<canvas id="bgCanvas"></canvas>
+
+<div class="back-portal">
+  <a href="https://pecpec37-gift.github.io/portal/">‹ ポータルサイトに戻る</a>
+</div>
+
+<div class="wrap">
+
+  <!-- ============ TITLE ============ -->
+  <section id="screen-title" class="screen active">
+    <div class="crest" style="margin-top:40px;">
+      <div class="seal">早押しクイズ道場 シリーズ</div>
+      <h1><span class="nani">なにわ</span>クイズ<span class="dojo">道場</span></h1>
+      <div class="subtitle">食いだおれの街・大阪を遊びながら学ぶ。<br>全6ジャンル・160問超の挑戦状。</div>
+    </div>
+
+    <div class="howto">
+      <h3>遊び方</h3>
+      <ul>
+        <li>各ジャンルから <b>ランダム10問</b> を出題（4択 ＋ ○× ミックス）</li>
+        <li>制限時間は <b>120秒</b>。残った時間はそのまま <b>ボーナス点</b> に！</li>
+        <li>正解 → <b>+10点 ＆ 時間+5秒</b>（「正解！ +5秒」）</li>
+        <li>不正解 → <b>減点なし・時間−5秒</b>（正解を表示）</li>
+        <li>終了後は <b>間違えた問題を1問ずつ復習</b> できます</li>
+        <li>スコアは端末内ランキングに記録（ローカル保存）</li>
+      </ul>
+      <div class="tap-hint"><span>▶ ジャンルをタップで即スタート！</span></div>
+    </div>
+
+    <div class="section-label">ジャンルを選ぶ</div>
+    <div class="genres" id="genreGrid"></div>
+
+    <div class="top-actions">
+      <button class="btn btn-ghost" onclick="showRanking()">🏆 ランキング</button>
+      <button class="btn btn-ghost" onclick="randomGenre()">🎲 おまかせ出題</button>
+    </div>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section id="screen-quiz" class="screen">
+    <div class="hud">
+      <div class="pill score-pill"><span class="lab">得点</span><span id="hudScore">0</span></div>
+      <div class="pill time-pill" id="timePill"><span class="lab">残り</span><span id="hudTime">120</span>秒</div>
+    </div>
+    <div class="timebar"><div class="fill" id="timeFill"></div></div>
+    <div class="progress" id="progress">第 1 問 / 10</div>
+
+    <div class="qcard">
+      <span class="qtag" id="qTag">名所</span>
+      <span class="qtype" id="qType">4択</span>
+      <div class="qtext" id="qText"></div>
+      <div class="qsub" id="qSub"></div>
+      <div class="choices" id="choices"></div>
+    </div>
+
+    <div class="footer-row">
+      <button class="btn btn-ghost" onclick="quitGame()">やめる</button>
+    </div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section id="screen-result" class="screen">
+    <div class="result-card">
+      <div class="trophy">🏆</div>
+      <h2>結果発表</h2>
+      <div class="genre-name" id="resGenre">名所</div>
+
+      <div class="total-score"><span id="resTotal">0</span><small> 点</small></div>
+      <div class="rank-badge" id="resBadge">—</div>
+
+      <div class="score-break">
+        <div class="row"><span>正解数</span><span class="v"><span id="resCorrect">0</span> / 10 問</span></div>
+        <div class="row"><span>基礎点（正解×10）</span><span class="v"><span id="resBase">0</span> 点</span></div>
+        <div class="row"><span>残り時間ボーナス</span><span class="v">+ <span id="resBonus">0</span> 点</span></div>
+      </div>
+
+      <div class="name-entry" id="nameEntry">
+        <input type="text" id="playerName" placeholder="ランキング登録名（任意）" maxlength="12">
+      </div>
+
+      <div class="result-actions">
+        <button class="btn btn-gold btn-block" id="saveBtn" onclick="saveScore()">📥 ランキングに登録</button>
+        <button class="btn btn-crimson btn-block" id="reviewBtn" onclick="showReview()">📖 間違えた問題を復習</button>
+        <button class="btn btn-ghost btn-block" onclick="retrySame()">🔁 同じジャンルに再挑戦</button>
+        <button class="btn btn-ghost btn-block" onclick="goTitle()">🏠 トップへ戻る</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ REVIEW ============ -->
+  <section id="screen-review" class="screen">
+    <div class="review-card" id="reviewCard"></div>
+    <div class="footer-row">
+      <button class="btn btn-ghost" onclick="backToResult()">‹ 結果に戻る</button>
+    </div>
+  </section>
+
+  <!-- ============ RANKING ============ -->
+  <section id="screen-ranking" class="screen">
+    <div class="crest" style="margin-top:30px;">
+      <h1 style="font-size:clamp(26px,8vw,42px);">🏆 ランキング</h1>
+      <div class="subtitle">この端末に保存された記録（ジャンル別 / 上位10位）</div>
+    </div>
+    <div class="rank-tabs" id="rankTabs"></div>
+    <ul class="rank-list" id="rankList"></ul>
+    <div class="footer-row" style="gap:10px;flex-wrap:wrap;">
+      <button class="btn btn-ghost" onclick="goTitle()">🏠 トップへ戻る</button>
+      <button class="btn btn-ghost" onclick="clearRanking()">🗑 この記録を消去</button>
+    </div>
+  </section>
+
+</div>
+
+<!-- confirmation modal -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <div class="ji" id="modalJi">🏯</div>
+    <h2 id="modalName">名所</h2>
+    <p id="modalDesc"></p>
+    <div class="rules">
+      ⏱ 120秒　/　全10問　/　正解 +10点・+5秒<br>残り時間はそのままボーナス点に！
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-ghost" onclick="closeModal()">やめる</button>
+      <button class="btn btn-crimson" onclick="confirmStart()">スタート！</button>
+    </div>
+  </div>
+</div>
+
+<!-- feedback toast -->
+<div class="toast" id="toast"><div class="big" id="toastBig"></div><div class="small" id="toastSmall"></div></div>
+
+<script>
+/* =========================================================
+   なにわクイズ道場（大阪旅行クイズ）
+   - 4択 + ○× ミックス / 10問ランダム出題
+   - 120秒 + 残り時間ボーナス / 正解+10点+5秒 / 不正解-5秒
+   - 表示時に選択肢シャッフル（正解位置の偏り防止）
+   - ジャンル別ローカルランキング(localStorage)
+   - 間違い復習 / canvas背景の動的リサイズ
+   ========================================================= */
+
+/* ---------- 問題データ ----------
+   4択 : {q, a:正解, w:[誤答3つ], e:解説, target:強調表示する語(任意)}
+   ○× : {q, ox:true/false, e:解説}
+*/
+const QUIZ = {
+  meisho:{
+    name:'名所・ランドマーク', ji:'🏯', desc:'大阪のランドマークと観光名所。',
+    pool:[
+      {q:'大阪城（大坂城）を築いたのは？', a:'豊臣秀吉', w:['徳川家康','織田信長','石田三成'], e:'大坂城は1583年に豊臣秀吉が築城を開始した。'},
+      {q:'通天閣がそびえる、レトロな繁華街は？', a:'新世界', w:['道頓堀','梅田','難波'], e:'通天閣は浪速区・新世界のシンボル。'},
+      {q:'現在の通天閣（2代目）が完成した年は？', a:'1956年', w:['1912年','1970年','2001年'], e:'初代は1912年、2代目は1956年に完成した。'},
+      {q:'通天閣の展望台にいる、足の裏を撫でると幸運が来る神様は？', a:'ビリケン', w:['えびす','だるま','招き猫'], e:'ビリケンさんの足裏を撫でるとご利益があるとされる。'},
+      {q:'あべのハルカスの高さは？', a:'約300メートル', w:['約200メートル','約150メートル','約450メートル'], e:'高さ300m。現在は日本一高い「駅ビル」。'},
+      {q:'1970年大阪万博のシンボル「太陽の塔」を制作した芸術家は？', a:'岡本太郎', w:['草間彌生','横尾忠則','葛飾北斎'], e:'万博記念公園（吹田市）に今も残る。'},
+      {q:'海遊館で人気の、世界最大級の魚は？', a:'ジンベエザメ', w:['マグロ','シャチ','マンボウ'], e:'港区・天保山の海遊館の主役。'},
+      {q:'道頓堀のシンボル、両手を上げて走る人の巨大ネオン看板は？', a:'グリコ', w:['森永','カルビー','ロッテ'], e:'グリコサインは大阪の記念撮影スポット。'},
+      {q:'ユニバーサル・スタジオ・ジャパン（USJ）が開業した年は？', a:'2001年', w:['1983年','1990年','2010年'], e:'2001年に大阪市此花区で開業した。'},
+      {q:'2棟のビルを空中でつなぐ構造で有名な、梅田の展望施設は？', a:'梅田スカイビル', w:['あべのハルカス','京セラドーム','コスモタワー'], e:'最上部に「空中庭園展望台」がある。'},
+      {q:'1970年万博の跡地で、太陽の塔が残る公園がある大阪府の都市は？', a:'吹田市', w:['堺市','東大阪市','豊中市'], e:'万博記念公園は吹田市にある。'},
+      {q:'大阪の2大繁華街「キタ」と「ミナミ」。「キタ」の中心は？', a:'梅田', w:['難波','天王寺','新世界'], e:'キタ＝梅田、ミナミ＝難波・心斎橋。'},
+      {q:'聖徳太子が建立したと伝わる、大阪市天王寺区の古寺は？', a:'四天王寺', w:['東大寺','法隆寺','清水寺'], e:'日本仏法最初の官寺とされる。'},
+      {q:'初詣で全国有数の参拝者を集める、大阪市住吉区の神社は？', a:'住吉大社', w:['伏見稲荷大社','出雲大社','熱田神宮'], e:'「すみよっさん」。反り橋（太鼓橋）で有名。'},
+      {q:'プロの調理道具が揃う、千日前の有名な商店街は？', a:'千日前道具屋筋商店街', w:['黒門市場','天神橋筋商店街','アメリカ村'], e:'飲食店向けの道具専門店が並ぶ。'},
+      {q:'「大阪の台所」と呼ばれる、日本橋にある生鮮市場は？', a:'黒門市場', w:['錦市場','築地市場','近江町市場'], e:'鮮魚や総菜の店が並ぶ観光名所。'},
+      {q:'日本一長い商店街といわれる、大阪の商店街は？', a:'天神橋筋商店街', w:['心斎橋筋商店街','戎橋商店街','黒門市場'], e:'全長約2.6km。'},
+      {q:'三角公園で知られる、ミナミの若者文化発信エリアは？', a:'アメリカ村', w:['ヨーロッパ村','新世界','中之島'], e:'通称「アメ村」。'},
+      {q:'現在の大阪城天守閣が市民の寄付で再建されたのは？', a:'1931年（昭和6年）', w:['1868年','1945年','1997年'], e:'鉄筋コンクリート造の復興天守。'},
+      {q:'2025年・大阪関西万博が開催された人工島は？', a:'夢洲（ゆめしま）', w:['舞洲','咲洲','六甲アイランド'], e:'此花区の夢洲で開催された。'},
+      {q:'2025年・大阪関西万博の公式キャラクターは？', a:'ミャクミャク', w:['せんとくん','くまモン','モリゾー'], e:'赤い細胞と青い水がモチーフ。'},
+      {q:'2025年万博のシンボルとなった、世界最大級の木造建築物は？', a:'大屋根リング', w:['太陽の塔','ガンダム像','空中庭園'], e:'会場をぐるりと囲む巨大な木造の環。'},
+      {q:'春の「桜の通り抜け」で有名な、中之島近くの施設は？', a:'造幣局', w:['大阪城','万博公園','長居公園'], e:'造幣局の桜の通り抜けは大阪の春の風物詩。'},
+      {q:'新世界のシンボル・通天閣がある区は？', a:'浪速区', w:['北区','中央区','天王寺区'], e:'浪速区の新世界に立つ。'},
+      {q:'次の説明は正しい？「通天閣を設計したのは、東京タワーも手がけた内藤多仲である」', ox:true, e:'内藤多仲は「塔博士」と呼ばれた構造設計者。'},
+      {q:'次の説明は正しい？「あべのハルカスは現在も日本一高いビルである」', ox:false, e:'2023年に東京の麻布台ヒルズ（325m）に抜かれた。現在は日本一高い「駅ビル」。'},
+      {q:'次の説明は正しい？「海遊館は大阪市の天保山エリアにある」', ox:true, e:'港区の天保山ハーバービレッジ内にある。'}
+    ]
+  },
+  gourmet:{
+    name:'食いだおれグルメ', ji:'🐙', desc:'粉もん・名物・大阪の食文化。',
+    pool:[
+      {q:'たこ焼きの中身として必ず入る主役の具材は？', a:'タコ', w:['エビ','イカ','ホタテ'], e:'言わずもがな、主役はタコ。'},
+      {q:'たこ焼きを考案したとされる、大阪の老舗は？', a:'会津屋', w:['くくる','たこ昌','銀だこ'], e:'1935年頃、会津屋の遠藤留吉が考案したとされる。'},
+      {q:'大阪のお好み焼きの基本的な作り方は？', a:'生地と具を混ぜて焼く', w:['層状に重ねて焼く','蒸してから焼く','揚げてから焼く'], e:'大阪は「混ぜ焼き」。広島は重ね焼き。'},
+      {q:'新世界名物・串カツの大事なルールは？', a:'ソースの二度漬け禁止', w:['一人2本まで','立ち食い禁止','持ち帰り必須'], e:'共用ソースの衛生のため二度漬けは禁止。'},
+      {q:'豚まんで有名な、大阪土産の定番ともいえる老舗は？', a:'551蓬莱', w:['餃子の王将','大阪王','横浜大飯店'], e:'「551（ゴーゴーイチ）」の豚まんが名物。'},
+      {q:'喫茶店発祥とされる、大阪定番の混合フルーツ飲料は？', a:'ミックスジュース', w:['クリームソーダ','メロンソーダ','カルピス'], e:'複数の果物を混ぜた大阪生まれの定番ドリンク。'},
+      {q:'大阪発祥とされる「きつねうどん」の“きつね”とは何？', a:'甘く煮た油揚げ', w:['えび天','かまぼこ','鶏肉'], e:'甘辛く炊いた油揚げをのせる。'},
+      {q:'大阪で「肉」といえば、一般的に何の肉を指す？', a:'牛肉', w:['豚肉','鶏肉','馬肉'], e:'だから関西では「肉まん」が「豚まん」になる。'},
+      {q:'ふぐ料理を関西で親しみを込めて呼ぶ言葉は？', a:'てっちり・てっさ', w:['ふぐすき','ぼたん','さくら'], e:'ふぐ＝「鉄砲」から「てっちり（鍋）」「てっさ（刺身）」。'},
+      {q:'大阪の伝統的な「ハリハリ鍋」に使われる葉物野菜は？', a:'水菜', w:['白菜','春菊','小松菜'], e:'鯨肉と水菜の鍋が伝統的。'},
+      {q:'たこ焼きやお好み焼きをまとめて呼ぶ「粉もん」の“粉”とは？', a:'小麦粉', w:['米粉','そば粉','片栗粉'], e:'小麦粉の生地を使う料理の総称。'},
+      {q:'ねぎをたっぷり使う鉄板料理「ねぎ焼き」の発祥地は？', a:'大阪', w:['京都','広島','名古屋'], e:'お好み焼きの一種で大阪が発祥とされる。'},
+      {q:'関西風だしの基本となる、主なだし素材は？', a:'昆布', w:['鰹節のみ','煮干しのみ','鶏ガラ'], e:'関西は昆布だしが基本（関東は鰹だしが強い）。'},
+      {q:'大阪の始末料理「半助豆腐」の“半助”とは何のこと？', a:'うなぎの頭', w:['いわしの尾','鶏の皮','豚の足'], e:'うなぎの頭を豆腐と炊く無駄のない料理。'},
+      {q:'大阪名物「どて焼き」の主な材料は？', a:'牛すじ', w:['豚バラ','鶏もも','まぐろ'], e:'牛すじを味噌・みりんでじっくり煮込む。'},
+      {q:'太鼓を叩く「くいだおれ太郎」がいる繁華街は？', a:'道頓堀', w:['新世界','梅田','天王寺'], e:'道頓堀のシンボル的キャラクター。'},
+      {q:'大阪の「お好み焼き定食」で、おかずに添えられることが多いのは？', a:'白ごはん', w:['パン','うどんのみ','そばのみ'], e:'粉もんをおかずにご飯を食べる文化がある。'},
+      {q:'回転寿司の発祥といわれる店があるのは、大阪府のどの地域？', a:'東大阪（元禄寿司）', w:['京都市','神戸市','和歌山市'], e:'元禄寿司の白石義明が考案したとされる。'},
+      {q:'サバなどを酢飯と棒状に押し固めた、大阪の郷土寿司は？', a:'バッテラ（押し寿司）', w:['ちらし寿司','軍艦巻き','手巻き寿司'], e:'バッテラはサバの押し寿司。'},
+      {q:'インスタントラーメンを世界で初めて発明し、池田市に記念館がある人物は？', a:'安藤百福', w:['豊臣秀吉','松下幸之助','五代友厚'], e:'日清食品創業者。池田市にカップヌードルミュージアムがある。'},
+      {q:'たこ焼きの元祖といわれる「ラヂオ焼き」の中身は？', a:'こんにゃくや牛すじ', w:['タコ','チーズ','あんこ'], e:'タコを入れる前の元祖はこんにゃく等が中身だった。'},
+      {q:'お好み焼きにかける、青のりと並ぶ定番のトッピングは？', a:'かつお節', w:['ごま','きざみ海苔','砕いたナッツ'], e:'ソース・マヨ・青のり・かつお節が定番。'},
+      {q:'黒門市場で多く売られている食材のジャンルは？', a:'鮮魚・海産物', w:['家電','衣料品','書籍'], e:'「大阪の台所」と呼ばれる生鮮市場。'},
+      {q:'次の説明は正しい？「たこ焼きは大正〜昭和初期に大阪で生まれたとされる」', ox:true, e:'1935年頃、会津屋がラヂオ焼きを改良して考案したとされる。'},
+      {q:'次の説明は正しい？「串カツのソース二度漬け禁止は、主に味を守るためのルールである」', ox:false, e:'主な理由は共用ソースの衛生管理のため。'},
+      {q:'次の説明は正しい？「関西では肉まんのことを一般に“豚まん”と呼ぶ」', ox:true, e:'「肉」が牛肉を指すため、豚は「豚まん」。'},
+      {q:'次の説明は正しい？「ミックスジュースは大阪の喫茶店文化から広まった」', ox:true, e:'余った果物を無駄なく使う工夫から生まれたとされる。'}
+    ]
+  },
+  rekishi:{
+    name:'歴史となにわ', ji:'⚔️', desc:'なにわの歴史と偉人たち。',
+    pool:[
+      {q:'大阪の古い呼び名「なにわ」の代表的な漢字表記は？', a:'難波・浪速', w:['那覇','名張','長浜'], e:'難波・浪速・浪華などと表記する。'},
+      {q:'飛鳥〜奈良時代、現在の大阪に置かれた古代の宮は？', a:'難波宮', w:['平城宮','藤原宮','長岡宮'], e:'孝徳天皇らが営んだ難波宮。'},
+      {q:'江戸時代、経済の中心だった大阪の異名は？', a:'天下の台所', w:['将軍のお膝元','西の都','水の都の都'], e:'全国の物産が集まる商業の中心地だった。'},
+      {q:'大坂城を築いた豊臣秀吉が、築城を始めた年は？', a:'1583年', w:['1600年','1467年','1716年'], e:'1583年に築城を開始した。'},
+      {q:'1614〜1615年、徳川と豊臣が大坂城をめぐって戦った合戦は？', a:'大坂の陣', w:['関ヶ原の戦い','応仁の乱','本能寺の変'], e:'冬の陣・夏の陣で豊臣家は滅亡した。'},
+      {q:'緒方洪庵が大阪に開き、福沢諭吉らが学んだ蘭学塾は？', a:'適塾', w:['松下村塾','鳴滝塾','咸宜園'], e:'適塾の建物は現在も中央区に残る。'},
+      {q:'「大阪経済の父」と呼ばれ、大阪の近代化に尽くした実業家は？', a:'五代友厚', w:['渋沢栄一','岩崎弥太郎','松下幸之助'], e:'薩摩出身。大阪商法会議所などを設立した。'},
+      {q:'米相場で世界初の先物取引が行われたとされる、大阪の市場は？', a:'堂島米市場', w:['黒門市場','天満市場','雑喉場市場'], e:'堂島の米相場は先物取引の先駆けとされる。'},
+      {q:'人形浄瑠璃を大成し「曽根崎心中」を書いた、大阪ゆかりの作者は？', a:'近松門左衛門', w:['井原西鶴','松尾芭蕉','十返舎一九'], e:'浄瑠璃・歌舞伎の名作を残した。'},
+      {q:'「好色一代男」などで知られる、大阪生まれの浮世草子作家は？', a:'井原西鶴', w:['近松門左衛門','曲亭馬琴','与謝蕪村'], e:'町人文化をいきいきと描いた。'},
+      {q:'1837年、飢饉に苦しむ民を救おうと大阪で挙兵した元与力は？', a:'大塩平八郎', w:['大久保利通','吉田松陰','坂本龍馬'], e:'大塩平八郎の乱。'},
+      {q:'大阪が「水の都」と呼ばれる理由になった、市内を流れる大河川は？', a:'淀川', w:['利根川','信濃川','木曽川'], e:'淀川と多くの堀川が水運を支えた。'},
+      {q:'1970年に千里丘陵で開かれた、アジア初の国際博覧会は？', a:'日本万国博覧会（大阪万博）', w:['愛知万博','つくば博','沖縄海洋博'], e:'テーマは「人類の進歩と調和」。'},
+      {q:'1970年・大阪万博のテーマは？', a:'人類の進歩と調和', w:['自然の叡智','海─その望ましい未来','いのち輝く未来'], e:'太陽の塔がシンボルだった。'},
+      {q:'大阪市と並ぶ、大阪府内のもう一つの政令指定都市は？', a:'堺市', w:['東大阪市','豊中市','吹田市'], e:'堺市は2006年に政令指定都市となった。'},
+      {q:'鉄砲鍛冶や刃物で栄え、千利休も生まれた大阪府の都市は？', a:'堺', w:['岸和田','池田','高槻'], e:'中世以来の自由都市・商工業都市。'},
+      {q:'岸和田で勇壮に行われる、地車（だんじり）の祭りは？', a:'だんじり祭', w:['ねぶた祭','祇園祭','阿波おどり'], e:'勇壮な曳行（えいこう）で知られる。'},
+      {q:'大阪天満宮の祭礼で、日本三大祭の一つに数えられるのは？', a:'天神祭', w:['葵祭','神田祭','山王祭'], e:'船渡御（ふなとぎょ）と奉納花火で有名。'},
+      {q:'大阪府の現在の人口規模は、全国の都道府県でおおよそ何番目に多い？', a:'3番目前後', w:['1番目','10番目','20番目'], e:'東京・神奈川に次ぐ規模で全国3位前後。'},
+      {q:'近代に大阪が「東洋のマンチェスター」と呼ばれた理由となった産業は？', a:'紡績・繊維工業', w:['自動車工業','造船業','製鉄業'], e:'明治期に紡績業で大きく発展した。'},
+      {q:'江戸時代、諸藩が大阪に置いた、年貢米を換金するための施設は？', a:'蔵屋敷', w:['本陣','問屋場','陣屋'], e:'各藩が蔵屋敷を置き米を売りさばいた。'},
+      {q:'大阪府の花に選ばれているのは？', a:'ウメ', w:['キク','サクラ','ボタン'], e:'大阪府の花はウメとサクラソウ。'},
+      {q:'次の説明は正しい？「現在の大阪城天守閣は、豊臣時代の建物がそのまま残っている」', ox:false, e:'現在の天守は1931年に再建された鉄筋コンクリート造。'},
+      {q:'次の説明は正しい？「福沢諭吉は大阪の適塾で蘭学を学んだ」', ox:true, e:'緒方洪庵の適塾の塾生だった。'},
+      {q:'次の説明は正しい？「“天下の台所”は江戸時代の京都を指す言葉である」', ox:false, e:'全国の物産が集まった大阪を指す言葉。'},
+      {q:'次の説明は正しい？「大阪は橋が多く“八百八橋”とも呼ばれた」', ox:true, e:'堀川・運河が発達し多くの橋が架けられた。'},
+      {q:'次の説明は正しい？「堺は千利休の生まれた町として知られる」', ox:true, e:'茶の湯を大成した千利休は堺の商家の生まれ。'}
+    ]
+  },
+  kotsu:{
+    name:'交通とアクセス', ji:'🚇', desc:'電車・地下鉄・空港のアクセス。',
+    pool:[
+      {q:'大阪市内を南北に貫く、Osaka Metro の大動脈ともいえる路線は？', a:'御堂筋線', w:['中央線','谷町線','千日前線'], e:'梅田〜なんば〜天王寺を結ぶ最重要路線。'},
+      {q:'御堂筋線のラインカラー（路線の色）は？', a:'赤', w:['青','緑','黄'], e:'御堂筋線のシンボルカラーは赤。'},
+      {q:'JRの路線で、大阪市内をぐるりと一周するのは？', a:'大阪環状線', w:['山手線','東西線','おおさか東線'], e:'大阪・天王寺・京橋などを結ぶ環状線。'},
+      {q:'関西国際空港（関空）が建設された場所の特徴は？', a:'海上の人工島', w:['山を切り開いた台地','河口の中州','内陸の盆地'], e:'泉州沖の人工島に1994年開港した。'},
+      {q:'関西国際空港が開港した年は？', a:'1994年', w:['1970年','1985年','2005年'], e:'1994年9月に開港した。'},
+      {q:'京都・神戸方面へ伸びる阪急電鉄の、大阪側ターミナル駅は？', a:'大阪梅田', w:['なんば','天王寺','京橋'], e:'阪急大阪梅田駅。'},
+      {q:'「なんば」を起点とし、和歌山・関空方面へ向かう私鉄は？', a:'南海電気鉄道', w:['阪神','京阪','近鉄'], e:'南海はなんばが起点。'},
+      {q:'大阪と奈良・名古屋・伊勢方面を結ぶ、営業距離が私鉄最長級の鉄道は？', a:'近畿日本鉄道（近鉄）', w:['阪急','阪神','南海'], e:'近鉄は路線網が広大。'},
+      {q:'阪神電鉄の沿線にある、プロ野球の有名球場は？', a:'阪神甲子園球場', w:['京セラドーム大阪','ほっともっと神戸','マツダスタジアム'], e:'兵庫県西宮市。阪神タイガースの本拠地。'},
+      {q:'大阪市の地下鉄・バスを運営する事業者の名称は？', a:'Osaka Metro（大阪メトロ）', w:['都営地下鉄','大阪市交通局','JR西日本'], e:'2018年に市営地下鉄が民営化された。'},
+      {q:'京セラドーム大阪を本拠地とするプロ野球チームは？', a:'オリックス・バファローズ', w:['阪神タイガース','読売ジャイアンツ','広島カープ'], e:'京セラドーム大阪が本拠。'},
+      {q:'銀杏並木と一方通行で知られる、大阪のメインストリートは？', a:'御堂筋', w:['堺筋','谷町筋','中央大通'], e:'梅田から難波へ南北に伸びる大通り。'},
+      {q:'新幹線が停車する、大阪の玄関口となる駅は？', a:'新大阪駅', w:['大阪駅','難波駅','天王寺駅'], e:'東海道・山陽新幹線は新大阪に停車する。'},
+      {q:'USJの最寄り駅、JRゆめ咲線（桜島線）の駅は？', a:'ユニバーサルシティ駅', w:['此花駅','西九条駅','弁天町駅'], e:'USJの玄関口。'},
+      {q:'大阪と神戸・姫路方面をJRで結び、新快速も走る路線の通称は？', a:'JR神戸線', w:['JR宝塚線','JR大和路線','JR阪和線'], e:'東海道・山陽本線の大阪〜姫路間の愛称。'},
+      {q:'大阪・天王寺から和歌山方面へ向かうJRの路線は？', a:'阪和線', w:['大和路線','学研都市線','ゆめ咲線'], e:'天王寺〜和歌山を結ぶ。'},
+      {q:'コスモスクエアなどベイエリアへ向かう、Osaka Metroの路線は？', a:'中央線', w:['四つ橋線','堺筋線','長堀鶴見緑地線'], e:'中央線は東西を結びベイエリアへ伸びる。'},
+      {q:'大阪と京都を結ぶ京阪電鉄の、大阪側ターミナル駅は？', a:'淀屋橋', w:['梅田','なんば','天王寺'], e:'京阪本線は淀屋橋が起点。'},
+      {q:'伊丹空港（大阪国際空港）の主な役割は？', a:'国内線が中心', w:['国際線専用','貨物専用','軍用'], e:'伊丹は国内線中心。関空・神戸とすみ分けている。'},
+      {q:'大阪駅の北側で近年再開発が進んだエリアの呼び名は？', a:'うめきた', w:['あべのキューズ','なんばパークス','ベイタワー'], e:'旧梅田貨物駅跡地の再開発エリア。'},
+      {q:'新大阪〜久宝寺を結ぶ、近年開業したJRの路線は？', a:'おおさか東線', w:['ゆめ咲線','東西線','環状線'], e:'比較的新しいJRの路線。'},
+      {q:'自動改札機が日本で初めて実用化されたとされる、阪急の駅は？', a:'北千里駅', w:['梅田駅','十三駅','宝塚駅'], e:'1967年、阪急北千里駅で実用化されたとされる。'},
+      {q:'次の説明は正しい？「関西国際空港は24時間運用が可能な空港である」', ox:true, e:'海上空港のため騒音問題が少なく24時間運用ができる。'},
+      {q:'次の説明は正しい？「大阪市営地下鉄は現在も大阪市が直営で運営している」', ox:false, e:'2018年にOsaka Metroとして民営化された。'},
+      {q:'次の説明は正しい？「御堂筋線のラインカラーは青である」', ox:false, e:'御堂筋線のラインカラーは赤。'},
+      {q:'次の説明は正しい？「御堂筋は基本的に南向きの一方通行の道路である」', ox:true, e:'御堂筋は南向きの一方通行が基本。'},
+      {q:'次の説明は正しい？「新幹線は大阪駅（梅田）に停車する」', ox:false, e:'新幹線が停まるのは新大阪駅。大阪駅は在来線の駅。'}
+    ]
+  },
+  kotoba:{
+    name:'大阪弁とお笑い', ji:'🎤', desc:'大阪弁とお笑い文化。',
+    pool:[
+      {q:'大阪弁「ほんま」の意味は？', a:'本当', w:['嘘','たくさん','少し'], e:'「ほんまに？」＝本当に？'},
+      {q:'大阪弁「めっちゃ」の意味は？', a:'とても・非常に', w:['少し','たまに','絶対に'], e:'「めっちゃええやん」＝とても良いね。'},
+      {q:'大阪弁「おおきに」の意味は？', a:'ありがとう', w:['ごめんなさい','さようなら','こんにちは'], e:'商人言葉に由来する感謝の言葉。'},
+      {q:'大阪弁「なんでやねん」のニュアンスは？', a:'ツッコミ（どうしてだ）', w:['ありがとう','いいですね','さようなら'], e:'漫才の定番ツッコミ。'},
+      {q:'大阪弁「あかん」の意味は？', a:'ダメ・いけない', w:['最高','十分','簡単'], e:'「それはあかんで」＝それはダメだよ。'},
+      {q:'大阪弁「ちゃう」の意味は？', a:'違う', w:['正しい','する','来る'], e:'「ちゃうちゃう」＝違う違う。'},
+      {q:'大阪弁「ほかす」の意味は？', a:'捨てる', w:['温める','しまう','数える'], e:'「これほかしといて」＝これ捨てておいて。'},
+      {q:'大阪弁「しゃーない」の意味は？', a:'仕方がない', w:['嬉しい','知らない','新しい'], e:'「しょうがない」と同じ意味。'},
+      {q:'大阪弁「ぼちぼち」の意味として近いのは？', a:'まあまあ・ゆっくり', w:['全力で','絶対に','二度と'], e:'「もうかりまっか？」「ぼちぼちでんなぁ」。'},
+      {q:'商売の挨拶「もうかりまっか」への、定番の返しは？', a:'ぼちぼちでんな', w:['おおきに','さいなら','なんでやねん'], e:'大阪商人の決まり文句。'},
+      {q:'なんばグランド花月（NGK）を運営する、お笑いの大手事務所は？', a:'吉本興業', w:['松竹芸能','ホリプロ','太田プロ'], e:'NGKは吉本の常設劇場。'},
+      {q:'二人組で掛け合う、大阪を代表するお笑いの形式は？', a:'漫才', w:['落語','講談','浪曲'], e:'ボケとツッコミの掛け合い。'},
+      {q:'漫才で、面白いことを言う役割を何という？', a:'ボケ', w:['ツッコミ','司会','前説'], e:'ボケに対しツッコミが指摘する。'},
+      {q:'漫才で、相手の間違いを指摘して笑いに変える役割は？', a:'ツッコミ', w:['ボケ','座長','裏方'], e:'「なんでやねん」が代表的なツッコミ。'},
+      {q:'吉本興業が主催する、若手漫才師の日本一を決める大会は？', a:'M-1グランプリ', w:['R-1','キングオブコント','THE W'], e:'漫才日本一を決める年末の大会。'},
+      {q:'大阪弁「えげつない」の意味として近いのは？', a:'程度がひどい・すごい', w:['優しい','小さい','静かな'], e:'「えげつない量」＝すごい量。'},
+      {q:'大阪弁「いけず」の意味は？', a:'意地悪', w:['親切','正直','元気'], e:'「いけずせんといて」＝意地悪しないで。'},
+      {q:'大阪弁「かなん」の意味は？', a:'困る・かなわない', w:['叶う','可能だ','簡単だ'], e:'「雨はかなんなぁ」＝雨は困るなぁ。'},
+      {q:'大阪弁「めばちこ」を標準語にすると？', a:'ものもらい', w:['まばたき','そばかす','くしゃみ'], e:'目にできる「ものもらい」のこと。'},
+      {q:'大阪弁「なおす」の、独特な意味は？', a:'片付ける・しまう', w:['修理する','治療する','増やす'], e:'「机の上なおしといて」＝片付けておいて。'},
+      {q:'大阪・京都で発展した上方の落語を何という？', a:'上方落語', w:['江戸落語','新作落語','人情噺'], e:'見台や小拍子を使うのが特徴。'},
+      {q:'大阪弁「だんない」の意味として近いのは？', a:'差し支えない・大丈夫', w:['ダメだ','危ない','知らない'], e:'「だんないで」＝構わないよ。'},
+      {q:'関西で「マクドナルド」を略して呼ぶ言い方は？', a:'マクド', w:['マック','ドナルド','マクナル'], e:'関西は「マクド」、関東は「マック」。'},
+      {q:'次の説明は正しい？「“おおきに”は“大きに（非常に）ありがとう”が略された言葉とされる」', ox:true, e:'「大きにありがとう」の後半が省略された形。'},
+      {q:'次の説明は正しい？「関西では“アホ”が親しみを込めて使われることもある」', ox:true, e:'関西では「アホ」は愛情表現にもなり、むしろ「バカ」が強い言葉とされる。'},
+      {q:'次の説明は正しい？「現代的なしゃべくり漫才は東京で発展し、後から大阪に伝わった」', ox:false, e:'しゃべくり漫才は大阪・上方で発展したとされる。'},
+      {q:'次の説明は正しい？「大阪弁の“自分”は、相手（あなた）を指して使われることがある」', ox:true, e:'「自分どこ行くん？」＝あなたどこ行くの？'}
+    ]
+  },
+  zatsugaku:{
+    name:'なにわ雑学○×', ji:'❓', desc:'○×を中心にしたなにわ雑学。',
+    pool:[
+      {q:'次の説明は正しい？「大阪府の人口は、日本の都道府県で最も多い」', ox:false, e:'最多は東京都。大阪は全国3位前後。'},
+      {q:'次の説明は正しい？「エスカレーターで、大阪では立つ人は右側に寄るのが一般的」', ox:true, e:'関東は左、大阪は右に立つ傾向がある。'},
+      {q:'次の説明は正しい？「大阪市は政令指定都市である」', ox:true, e:'大阪市・堺市が府内の政令市。'},
+      {q:'次の説明は正しい？「“天下の台所”と呼ばれたのは江戸時代の大阪である」', ox:true, e:'全国の物産の集散地だった。'},
+      {q:'次の説明は正しい？「通天閣のライトアップは毎日同じ色に固定されている」', ox:false, e:'天気予報などに合わせて色が変わる仕掛けがある。'},
+      {q:'次の説明は正しい？「たこ焼きは、もともと中にタコではなくこんにゃく等を入れていた」', ox:true, e:'元祖「ラヂオ焼き」が起源とされる。'},
+      {q:'次の説明は正しい？「大阪城の堀は現在すべて埋め立てられ、存在しない」', ox:false, e:'内堀・外堀が現存する。'},
+      {q:'次の説明は正しい？「2025年・大阪関西万博は夢洲で開催された」', ox:true, e:'2025年4月〜10月に開催された。'},
+      {q:'次の説明は正しい？「海遊館の見どころはペンギンだけで、サメの仲間はいない」', ox:false, e:'ジンベエザメが目玉の一つ。'},
+      {q:'次の説明は正しい？「大阪ではカレーや肉じゃがに使う“肉”は牛肉が一般的」', ox:true, e:'関西では「肉＝牛肉」の感覚が強い。'},
+      {q:'次の説明は正しい？「大阪弁の“なおす”は“修理する”の意味でしか使わない」', ox:false, e:'「片付ける・しまう」の意味でも使う。'},
+      {q:'次の説明は正しい？「関西国際空港は陸地を造成した内陸の空港である」', ox:false, e:'海上の人工島に建設された。'},
+      {q:'次の説明は正しい？「御堂筋は対面通行（北行き・南行きとも通れる）の道路である」', ox:false, e:'御堂筋は南向きの一方通行が基本。'},
+      {q:'次の説明は正しい？「“くいだおれ太郎”は道頓堀のシンボル人形である」', ox:true, e:'太鼓を叩く人形として親しまれている。'},
+      {q:'次の説明は正しい？「串カツのソース二度漬け禁止は、法律で定められている」', ox:false, e:'衛生上の慣習・店のルールであり、法律ではない。'},
+      {q:'次の説明は正しい？「大阪は“水の都”と呼ばれ、市内に多くの川や橋がある」', ox:true, e:'かつて“八百八橋”といわれた。'},
+      {q:'次の説明は正しい？「1970年・大阪万博のシンボルは太陽の塔である」', ox:true, e:'岡本太郎の作。万博記念公園に現存する。'},
+      {q:'次の説明は正しい？「大阪城天守閣の最上部を飾る金色の装飾は“鯱（しゃちほこ）”である」', ox:true, e:'金の鯱が天守を飾る。'},
+      {q:'次の説明は正しい？「大阪では“おおきに”を“ありがとう”の意味で使う」', ox:true, e:'商人言葉に由来する感謝の言葉。'},
+      {q:'次の説明は正しい？「あべのハルカスは、開業当初は日本一高いビルだった」', ox:true, e:'2014年の開業当初は日本一。のちに麻布台ヒルズに抜かれた。'},
+      {q:'大阪府の府庁所在地は？', a:'大阪市', w:['堺市','東大阪市','豊中市'], e:'大阪府庁は大阪市中央区にある。'},
+      {q:'大阪府で大阪市に次いで人口が多い市は？', a:'堺市', w:['東大阪市','豊中市','枚方市'], e:'堺市は府内2つ目の政令指定都市。'},
+      {q:'年末に決勝が行われる、お笑いの祭典「M-1グランプリ」の決勝は何月？', a:'12月', w:['1月','4月','8月'], e:'毎年12月に決勝が行われる。'},
+      {q:'「もうかりまっか」という大阪名物の挨拶は、もともと誰の言葉？', a:'商人', w:['武士','漁師','農民'], e:'商人の街・大阪ならではの挨拶。'},
+      {q:'食いだおれの街・大阪の商人気質を表す、無駄を省く知恵を指す言葉は？', a:'始末', w:['宵越しの金','武士道','質実剛健'], e:'「始末」は倹約の知恵。「宵越しの金は持たない」は江戸っ子。'},
+      {q:'大阪のメインストリートで、街を南北に貫く大通りは？', a:'御堂筋', w:['湾岸線','中央環状線','名神高速'], e:'御堂筋は大阪のシンボル的な大通り。'},
+      {q:'関西の“肉”の感覚から、大阪で「肉まん」は何と呼ばれることが多い？', a:'豚まん', w:['牛まん','あんまん','ピザまん'], e:'「肉」が牛肉を指すため、豚は「豚まん」。'}
+    ]
+  }
+};
+
+const ORDER = ['meisho','gourmet','rekishi','kotsu','kotoba','zatsugaku'];
+
+/* ---------- 状態 ---------- */
+let curGenre=null, questions=[], idx=0, score=0, correctCount=0;
+let timeLeft=120, timerId=null;
+let wrongList=[];
+let reviewIdx=0, lastResult=null;
+const TOTAL_Q=10, START_TIME=120, MAX_TIME=999;
+const STORAGE_KEY='naniwa_quiz_ranking_v1';
+
+/* ---------- 初期化 ---------- */
+function buildGenreCards(){
+  const grid=document.getElementById('genreGrid');
+  grid.innerHTML='';
+  ORDER.forEach(key=>{
+    const g=QUIZ[key];
+    const div=document.createElement('div');
+    div.className='gcard';
+    div.onclick=()=>openModal(key);
+    div.innerHTML=`<div class="ji">${g.ji}</div><div class="nm">${g.name}</div><div class="ct">全${g.pool.length}問から出題</div>`;
+    grid.appendChild(div);
+  });
+}
+
+/* ---------- モーダル（最後の確認） ---------- */
+let pendingGenre=null;
+function openModal(key){
+  pendingGenre=key;
+  const g=QUIZ[key];
+  document.getElementById('modalJi').textContent=g.ji;
+  document.getElementById('modalName').textContent=g.name;
+  document.getElementById('modalDesc').textContent=g.desc;
+  document.getElementById('modalBg').classList.add('show');
+}
+function closeModal(){document.getElementById('modalBg').classList.remove('show');pendingGenre=null;}
+function confirmStart(){
+  const key=pendingGenre;
+  document.getElementById('modalBg').classList.remove('show');
+  if(key) startGame(key);
+}
+function randomGenre(){openModal(ORDER[Math.floor(Math.random()*ORDER.length)]);}
+
+/* ---------- ゲーム開始 ---------- */
+function shuffle(arr){
+  const a=arr.slice();
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function startGame(key){
+  curGenre=key;
+  const pool=QUIZ[key].pool;
+  questions=shuffle(pool).slice(0,Math.min(TOTAL_Q,pool.length));
+  idx=0;score=0;correctCount=0;wrongList=[];timeLeft=START_TIME;
+  document.getElementById('hudScore').textContent='0';
+  showScreen('quiz');
+  startTimer();
+  renderQuestion();
+}
+
+/* ---------- タイマー ---------- */
+function startTimer(){
+  clearInterval(timerId);
+  updateTimeUI();
+  timerId=setInterval(()=>{
+    timeLeft--;
+    if(timeLeft<=0){timeLeft=0;updateTimeUI();endGame();return;}
+    updateTimeUI();
+  },1000);
+}
+function updateTimeUI(){
+  document.getElementById('hudTime').textContent=timeLeft;
+  const pct=Math.max(0,Math.min(100,(timeLeft/START_TIME)*100));
+  document.getElementById('timeFill').style.width=pct+'%';
+  const pill=document.getElementById('timePill');
+  if(timeLeft<=15)pill.classList.add('warn');else pill.classList.remove('warn');
+}
+
+/* ---------- 出題描画 ---------- */
+function renderQuestion(){
+  const q=questions[idx];
+  document.getElementById('qTag').textContent=QUIZ[curGenre].name;
+  const isOX=(typeof q.ox==='boolean');
+  document.getElementById('qType').textContent=isOX?'○×問題':'4択問題';
+  document.getElementById('progress').textContent=`第 ${idx+1} 問 / ${questions.length}`;
+
+  let html=q.q;
+  const sub=document.getElementById('qSub');
+  if(q.target){
+    html=q.q+`<br><span class="target">「${q.target}」</span>`;
+  }
+  sub.textContent='';
+  document.getElementById('qText').innerHTML=html;
+
+  const box=document.getElementById('choices');
+  box.innerHTML='';box.className='choices';
+
+  if(isOX){
+    box.classList.add('ox');
+    [['◯',true],['✕',false]].forEach(([mark,val])=>{
+      const b=document.createElement('button');
+      b.className='choice ox-mark';b.textContent=mark;
+      b.onclick=()=>pick(b,val===q.ox,q);
+      box.appendChild(b);
+    });
+  }else{
+    // {text, correct} を作りシャッフル（正解位置の偏り防止）
+    let opts=[{text:q.a,correct:true}].concat(q.w.map(w=>({text:w,correct:false})));
+    opts=shuffle(opts);
+    opts.forEach(o=>{
+      const b=document.createElement('button');
+      b.className='choice';b.textContent=o.text;
+      b.onclick=()=>pick(b,o.correct,q);
+      box.appendChild(b);
+    });
+  }
+}
+
+/* ---------- 解答処理 ---------- */
+function pick(btn,isCorrect,q){
+  const buttons=document.querySelectorAll('#choices .choice');
+  buttons.forEach(b=>b.disabled=true);
+  const isOX=(typeof q.ox==='boolean');
+  const correctText=isOX?(q.ox?'◯':'✕'):q.a;
+
+  if(isCorrect){
+    score+=10;correctCount++;
+    timeLeft=Math.min(MAX_TIME,timeLeft+5);
+    btn.classList.add('correct');
+    document.getElementById('hudScore').textContent=score;
+    updateTimeUI();
+    showToast(true,'正解！','+10点　時間 +5秒　⏱');
+  }else{
+    timeLeft=Math.max(0,timeLeft-5);
+    btn.classList.add('wrong');
+    buttons.forEach(b=>{
+      if(isOX){
+        if((b.textContent==='◯')===q.ox)b.classList.add('correct');
+      }else{
+        if(b.textContent===q.a)b.classList.add('correct');
+      }
+    });
+    updateTimeUI();
+    showToast(false,'❌ 不正解',`正解は「${correctText}」（時間 −5秒）`);
+    wrongList.push({
+      qhtml: q.target?`${q.q}<br><span class="target">「${q.target}」</span>`:q.q,
+      yours: isOX?(q.ox?'✕':'◯'):btn.textContent,
+      correct: correctText,
+      e:q.e||''
+    });
+  }
+  setTimeout(()=>{
+    hideToast();
+    idx++;
+    if(idx>=questions.length || timeLeft<=0){endGame();}
+    else renderQuestion();
+  },1150);
+}
+
+/* ---------- トースト ---------- */
+function showToast(ok,big,small){
+  const t=document.getElementById('toast');
+  t.className='toast '+(ok?'ok':'ng');
+  document.getElementById('toastBig').textContent=big;
+  document.getElementById('toastSmall').textContent=small;
+  void t.offsetWidth;
+  t.classList.add('show');
+}
+function hideToast(){document.getElementById('toast').classList.remove('show');}
+
+/* ---------- 終了・結果 ---------- */
+function endGame(){
+  clearInterval(timerId);
+  hideToast();
+  const base=correctCount*10;
+  const bonus=timeLeft;
+  const total=base+bonus;
+  lastResult={genre:curGenre,total,base,bonus,correct:correctCount,saved:false};
+
+  document.getElementById('resGenre').textContent='【'+QUIZ[curGenre].name+'】';
+  document.getElementById('resTotal').textContent=total;
+  document.getElementById('resCorrect').textContent=correctCount;
+  document.getElementById('resBase').textContent=base;
+  document.getElementById('resBonus').textContent=bonus;
+
+  const badge=document.getElementById('resBadge');
+  let label,bg,col;
+  if(correctCount>=10){label='なにわの達人や！';bg='linear-gradient(135deg,#ffce3a,#e0a91f)';col='#2a1f04';}
+  else if(correctCount>=8){label='ほんまもんの大阪通';bg='linear-gradient(135deg,#ff2e55,#c01438)';col='#fff';}
+  else if(correctCount>=6){label='ええ感じやで';bg='rgba(34,224,208,.18)';col='#8ff3ea';}
+  else if(correctCount>=4){label='ぼちぼちでんな';bg='rgba(255,255,255,.1)';col='#e9e2d3';}
+  else{label='修行しなはれ';bg='rgba(255,255,255,.06)';col='#b3aac6';}
+  badge.textContent=label;badge.style.background=bg;badge.style.color=col;
+
+  document.getElementById('reviewBtn').style.display=wrongList.length?'block':'none';
+  document.getElementById('saveBtn').disabled=false;
+  document.getElementById('saveBtn').textContent='📥 ランキングに登録';
+
+  showScreen('result');
+}
+
+/* ---------- スコア保存 ---------- */
+function loadRanking(){
+  try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||{};}
+  catch(e){return {};}
+}
+function saveScore(){
+  if(!lastResult||lastResult.saved)return;
+  let name=document.getElementById('playerName').value.trim();
+  if(!name)name='名無しの浪速っ子';
+  const data=loadRanking();
+  if(!data[lastResult.genre])data[lastResult.genre]=[];
+  const d=new Date();
+  const dateStr=`${d.getMonth()+1}/${d.getDate()}`;
+  data[lastResult.genre].push({name,score:lastResult.total,correct:lastResult.correct,date:dateStr});
+  data[lastResult.genre].sort((a,b)=>b.score-a.score);
+  data[lastResult.genre]=data[lastResult.genre].slice(0,50);
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data));}catch(e){}
+  lastResult.saved=true;
+  document.getElementById('saveBtn').textContent='✅ 登録しました';
+  document.getElementById('saveBtn').disabled=true;
+  setTimeout(()=>showRanking(lastResult.genre),500);
+}
+
+/* ---------- 復習 ---------- */
+function showReview(){
+  reviewIdx=0;
+  renderReview();
+  showScreen('review');
+}
+function renderReview(){
+  const card=document.getElementById('reviewCard');
+  if(wrongList.length===0){
+    card.innerHTML=`<div class="perfect-msg">🎉<br>間違いはありませんでした！<br>お見事、なにわの達人や！</div>`;
+    return;
+  }
+  const w=wrongList[reviewIdx];
+  card.innerHTML=`
+    <div class="review-head">
+      <span class="ttl">📖 間違えた問題</span>
+      <span class="count">${reviewIdx+1} / ${wrongList.length}</span>
+    </div>
+    <div class="review-q">${w.qhtml}</div>
+    <div class="ans-block">
+      <div class="ans-line yours"><span class="lab">あなたの解答</span><span class="val">${w.yours}</span></div>
+      <div class="ans-line right"><span class="lab">正解</span><span class="val">${w.correct}</span></div>
+    </div>
+    ${w.e?`<div class="explain">💡 ${w.e}</div>`:''}
+    <div class="review-nav">
+      <button class="btn btn-ghost" onclick="prevReview()" ${reviewIdx===0?'disabled style=opacity:.4':''}>‹ 前へ</button>
+      <button class="btn btn-ghost" onclick="nextReview()" ${reviewIdx===wrongList.length-1?'disabled style=opacity:.4':''}>次へ ›</button>
+    </div>`;
+}
+function prevReview(){if(reviewIdx>0){reviewIdx--;renderReview();}}
+function nextReview(){if(reviewIdx<wrongList.length-1){reviewIdx++;renderReview();}}
+function backToResult(){showScreen('result');}
+
+/* ---------- ランキング画面 ---------- */
+let curRankTab=null;
+function showRanking(focusGenre){
+  buildRankTabs();
+  curRankTab=focusGenre||ORDER[0];
+  renderRankList();
+  showScreen('ranking');
+}
+function buildRankTabs(){
+  const tabs=document.getElementById('rankTabs');
+  tabs.innerHTML='';
+  ORDER.forEach(key=>{
+    const b=document.createElement('button');
+    b.className='tab';b.textContent=QUIZ[key].name;
+    b.dataset.key=key;
+    b.onclick=()=>{curRankTab=key;renderRankList();};
+    tabs.appendChild(b);
+  });
+}
+function renderRankList(){
+  document.querySelectorAll('#rankTabs .tab').forEach(t=>{
+    t.classList.toggle('active',t.dataset.key===curRankTab);
+  });
+  const data=loadRanking();
+  const list=document.getElementById('rankList');
+  const arr=(data[curRankTab]||[]).slice(0,10);
+  if(arr.length===0){
+    list.innerHTML=`<div class="rank-empty">まだ記録がありません。<br>「${QUIZ[curRankTab].name}」に挑戦してみましょう！</div>`;
+    return;
+  }
+  list.innerHTML='';
+  arr.forEach((r,i)=>{
+    const li=document.createElement('li');
+    if(i<3)li.classList.add('top'+(i+1));
+    const medal=['🥇','🥈','🥉'][i]||(i+1);
+    li.innerHTML=`<span class="pos">${medal}</span>
+      <span class="nm">${escapeHtml(r.name)}</span>
+      <span class="dt">${r.date||''}</span>
+      <span class="sc">${r.score}点</span>`;
+    list.appendChild(li);
+  });
+}
+function clearRanking(){
+  if(confirm('この端末に保存されたランキングをすべて消去します。よろしいですか？')){
+    try{localStorage.removeItem(STORAGE_KEY);}catch(e){}
+    renderRankList();
+  }
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+/* ---------- 画面遷移 ---------- */
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  window.scrollTo(0,0);
+}
+function goTitle(){clearInterval(timerId);showScreen('title');}
+function retrySame(){if(curGenre)startGame(curGenre);}
+function quitGame(){
+  if(confirm('クイズをやめてトップに戻りますか？（このプレイのスコアは記録されません）')){
+    clearInterval(timerId);hideToast();showScreen('title');
+  }
+}
+
+/* ---------- canvas 背景（動的リサイズ） ---------- */
+const canvas=document.getElementById('bgCanvas');
+const ctx=canvas.getContext('2d');
+const GLYPHS='大阪浪華食笑粉串道頓堀なにわ'.split('').concat(['🐙','🍢','🎭']);
+const NEON=['255,46,85','255,206,58','34,224,208'];
+let drops=[],dpr=1;
+function resizeCanvas(){
+  dpr=window.devicePixelRatio||1;
+  canvas.width=Math.floor(window.innerWidth*dpr);
+  canvas.height=Math.floor(window.innerHeight*dpr);
+  canvas.style.width=window.innerWidth+'px';
+  canvas.style.height=window.innerHeight+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const count=Math.max(12,Math.floor(window.innerWidth/38));
+  drops=[];
+  for(let i=0;i<count;i++){
+    drops.push({
+      x:Math.random()*window.innerWidth,
+      y:Math.random()*window.innerHeight,
+      size:14+Math.random()*24,
+      spd:.15+Math.random()*.5,
+      ch:GLYPHS[Math.floor(Math.random()*GLYPHS.length)],
+      col:NEON[Math.floor(Math.random()*NEON.length)],
+      a:.05+Math.random()*.12
+    });
+  }
+}
+function drawBg(){
+  ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+  drops.forEach(d=>{
+    ctx.font=`${d.size}px 'Noto Sans JP', sans-serif`;
+    ctx.fillStyle=`rgba(${d.col},${d.a})`;
+    ctx.shadowColor=`rgba(${d.col},${d.a*2})`;
+    ctx.shadowBlur=10;
+    ctx.fillText(d.ch,d.x,d.y);
+    ctx.shadowBlur=0;
+    d.y+=d.spd;
+    if(d.y>window.innerHeight+d.size){
+      d.y=-d.size;d.x=Math.random()*window.innerWidth;
+      d.ch=GLYPHS[Math.floor(Math.random()*GLYPHS.length)];
+      d.col=NEON[Math.floor(Math.random()*NEON.length)];
+    }
+  });
+  requestAnimationFrame(drawBg);
+}
+let resizeTO;
+window.addEventListener('resize',()=>{clearTimeout(resizeTO);resizeTO=setTimeout(resizeCanvas,120);});
+window.addEventListener('orientationchange',()=>setTimeout(resizeCanvas,200));
+
+/* ---------- 起動 ---------- */
+buildGenreCards();
+resizeCanvas();
+drawBg();
+document.getElementById('modalBg').addEventListener('click',e=>{if(e.target.id==='modalBg')closeModal();});
+</script>
+</body>
+</html>
