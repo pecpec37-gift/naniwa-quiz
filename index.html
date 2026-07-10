@@ -95,7 +95,9 @@
     transition:transform .15s ease,border-color .2s ease,box-shadow .2s ease;
   }
   .gcard:active{transform:scale(.97);}
-  .gcard:hover{border-color:var(--gold);box-shadow:0 8px 24px var(--shadow),0 0 0 1px rgba(255,206,58,.25) inset;}
+  @media (hover:hover) and (pointer:fine){
+    .gcard:hover{border-color:var(--gold);box-shadow:0 8px 24px var(--shadow),0 0 0 1px rgba(255,206,58,.25) inset;}
+  }
   .gcard .ji{font-size:clamp(32px,9.5vw,46px);line-height:1;filter:drop-shadow(0 2px 10px rgba(255,206,58,.35));}
   .gcard .nm{margin-top:8px;font-weight:900;font-size:clamp(14px,3.9vw,17px);color:var(--paper);}
   .gcard .ct{margin-top:4px;font-size:11px;color:var(--paper-dim);}
@@ -108,7 +110,9 @@
   }
   .btn:active{transform:scale(.96);}
   .btn-ghost{background:transparent;border:1px solid var(--paper-dim);color:var(--paper-dim);}
-  .btn-ghost:hover{border-color:var(--cyan);color:var(--cyan);}
+  @media (hover:hover) and (pointer:fine){
+    .btn-ghost:hover{border-color:var(--cyan);color:var(--cyan);}
+  }
   .btn-gold{background:linear-gradient(135deg,var(--gold),#e0a91f);color:#2a1f04;box-shadow:0 5px 18px rgba(255,206,58,.32);}
   .btn-crimson{background:linear-gradient(135deg,var(--neon-red),#c01438);color:#fff;box-shadow:0 5px 18px rgba(255,46,85,.38);}
   .btn-block{width:100%;}
@@ -170,7 +174,9 @@
     display:flex;align-items:center;justify-content:center;line-height:1.4;
   }
   .choice:active{transform:scale(.97);}
-  .choice:hover{border-color:var(--gold);}
+  @media (hover:hover) and (pointer:fine){
+    .choice:hover{border-color:var(--gold);}
+  }
   .choice.ox-mark{font-size:clamp(28px,9vw,38px);font-weight:800;}
   .choice.correct{background:linear-gradient(135deg,#2f9a64,#23744c);border-color:var(--green);color:#fff;}
   .choice.wrong{background:linear-gradient(135deg,#c01438,#8e0f2a);border-color:var(--neon-red);color:#fff;}
@@ -278,7 +284,9 @@
     background:rgba(12,10,22,.85);border:1px solid rgba(34,224,208,.35);border-radius:30px;padding:7px 14px;
     transition:all .2s ease;backdrop-filter:blur(4px);
   }
-  .back-portal a:hover{color:var(--cyan);border-color:var(--cyan);}
+  @media (hover:hover) and (pointer:fine){
+    .back-portal a:hover{color:var(--cyan);border-color:var(--cyan);}
+  }
 
   .top-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;}
 
@@ -310,7 +318,7 @@
         <li>各ジャンルから <b>ランダム10問</b> を出題（4択 ＋ ○× ミックス）</li>
         <li>制限時間は <b>30秒</b>。残った時間はそのまま <b>ボーナス点</b> に！</li>
         <li>正解 → <b>+10点 ＆ 時間+5秒</b>（「正解！ +5秒」）</li>
-        <li>不正解 → <b>減点なし・時間−5秒</b>（正解を表示）</li>
+        <li>不正解 → <b>減点なし・時間−2秒</b>（正解を表示）</li>
         <li><b>100点以上</b> で 🌸 <b>花丸スタンプ</b> を獲得！</li>
         <li>終了後は <b>間違えた問題を1問ずつ復習</b> できます</li>
         <li>スコアは端末内ランキングに記録（ローカル保存）</li>
@@ -430,7 +438,7 @@
 /* =========================================================
    なにわクイズ道場（大阪旅行クイズ）
    - 4択 + ○× ミックス / 10問ランダム出題
-   - 30秒 + 残り時間ボーナス / 正解+10点+5秒 / 不正解-5秒 / 100点以上で花丸
+   - 30秒 + 残り時間ボーナス / 正解+10点+5秒 / 不正解-2秒 / 100点以上で花丸
    - 表示時に選択肢シャッフル（正解位置の偏り防止）
    - ジャンル別ローカルランキング(localStorage)
    - 間違い復習 / canvas背景の動的リサイズ
@@ -765,9 +773,9 @@ function pick(btn,isCorrect,q){
     btn.classList.add('correct');
     document.getElementById('hudScore').textContent=score;
     updateTimeUI();
-    showToast(true,'正解！','+10点　時間 +5秒　⏱');
+    showToast(true,'✅ 正解！','+10点　時間 ＋5秒');
   }else{
-    timeLeft=Math.max(0,timeLeft-5);
+    timeLeft=Math.max(0,timeLeft-2);
     btn.classList.add('wrong');
     buttons.forEach(b=>{
       if(isOX){
@@ -777,7 +785,7 @@ function pick(btn,isCorrect,q){
       }
     });
     updateTimeUI();
-    showToast(false,'❌ 不正解',`正解は「${correctText}」（時間 −5秒）`);
+    showToast(false,'❌ 不正解',`正解は「${correctText}」　時間 −2秒`);
     wrongList.push({
       qhtml: q.target?`${q.q}<br><span class="target">「${q.target}」</span>`:q.q,
       yours: isOX?(q.ox?'✕':'◯'):btn.textContent,
